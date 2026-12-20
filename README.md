@@ -11,6 +11,34 @@ a Linux desktop program. Both share the same measuring core.
 > **Early version.** Tested with a J-Link and an STM32F1. The pages for
 > queries and I²C have not been tested on hardware yet.
 
+## Screenshots
+
+Recorded on a soldering station with an STM32F1, through a J-Link. The interface
+is shown in German; English is available as well.
+
+<table>
+  <tr>
+    <td width="33%"><a href="media/main.jpg"><img src="media/main.jpg" alt="Start page"></a></td>
+    <td width="33%"><a href="media/pins.jpg"><img src="media/pins.jpg" alt="Pins"></a></td>
+    <td width="33%"><a href="media/waves.jpg"><img src="media/waves.jpg" alt="Waveforms"></a></td>
+  </tr>
+  <tr>
+    <td>Connected, the chain with its two parts</td>
+    <td>All pins with live levels and change counters</td>
+    <td>Waveforms of the selected pins</td>
+  </tr>
+  <tr>
+    <td><a href="media/chip.jpg"><img src="media/chip.jpg" alt="Chip view"></a></td>
+    <td><a href="media/jtag.jpg"><img src="media/jtag.jpg" alt="JTAG traffic"></a></td>
+    <td><a href="media/line.jpg"><img src="media/line.jpg" alt="Single line"></a></td>
+  </tr>
+  <tr>
+    <td>The chip from above, filled means high</td>
+    <td>The JTAG traffic while connecting</td>
+    <td>One line sampled fast: too fast to read here</td>
+  </tr>
+</table>
+
 ## Features
 
 - Detects the JTAG chain and assigns BSDL files from *Documents* or *Downloads*
