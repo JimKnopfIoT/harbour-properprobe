@@ -5,6 +5,17 @@ of the phone. ProperProbe uses boundary scan: it shows the levels of all pins
 of a chip live, without probes and without disturbing the board. Made for slow
 signals such as power-up sequences, resets, buttons and status lines.
 
+<table>
+  <tr>
+    <td width="60%"><a href="media/setup.jpg"><img src="media/setup.jpg" alt="Phone, J-Link and soldering station"></a></td>
+    <td width="40%"><a href="media/setup-chip.jpg"><img src="media/setup-chip.jpg" alt="The chip view on the phone"></a></td>
+  </tr>
+  <tr>
+    <td>The phone records a soldering station through a J-Link</td>
+    <td>The pins of its microcontroller, live</td>
+  </tr>
+</table>
+
 This is the phone version of [ProperProbe](https://github.com/JimKnopfIoT/properprobe),
 a Linux desktop program. Both share the same measuring core.
 
