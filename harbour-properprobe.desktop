@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=harbour-properprobe
+Exec=harbour-properprobe
+Name=ProperProbe
+Comment=Watch the pins of running chips over JTAG
+Comment[de]=Pins im laufenden Betrieb beobachten, über JTAG
+
+[X-Sailjail]
+OrganizationName=io.github.jimknopfiot
+ApplicationName=properprobe
+Permissions=Documents;Downloads

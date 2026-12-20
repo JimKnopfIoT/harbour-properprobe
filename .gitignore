@@ -1,0 +1,17 @@
+*.o
+moc_*
+Makefile*
+.qmake.stash
+.mb2/
+RPMS/
+*.rpm
+*.list
+harbour-properprobe-cli
+*.local.sh
+*.bsd
+*.bsdl
+*.pprobe
+*.vcd
+*.qm
+/harbour-properprobe
+/cli/properprobe-cli

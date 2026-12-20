@@ -1,0 +1,4 @@
+# Lets the app open SEGGER J-Link adapters without root.
+# The name must start with 999-: 999-android-system.rules has a catch-all for
+# USB devices (0660 root:usb) and the last assignment wins.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1366", MODE="0666"

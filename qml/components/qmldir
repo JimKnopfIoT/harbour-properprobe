@@ -1,0 +1,7 @@
+singleton Look 1.0 Look.qml
+SpaceBackground 1.0 SpaceBackground.qml
+Card 1.0 Card.qml
+Pill 1.0 Pill.qml
+Tile 1.0 Tile.qml
+Orb 1.0 Orb.qml
+StatusCard 1.0 StatusCard.qml

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A chip from above with a waveform, transparent with neon glow. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="172" viewBox="0 0 172 172">
+  <defs>
+    <filter id="o" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="a"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#o)" fill="none" stroke="#ff8a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="42" y="42" width="88" height="88" rx="10" fill="#1b1c22"/>
+    <path d="M60 42V22M86 42V22M112 42V22M60 130v20M86 130v20M112 130v20M42 60H22M42 86H22M42 112H22M130 60h20M130 86h20M130 112h20"/>
+  </g>
+  <path filter="url(#o)" d="M54 102h14V70h18v32h16V70h16" fill="none" stroke="#28c76f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

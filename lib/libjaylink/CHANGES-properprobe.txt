@@ -1,0 +1,6 @@
+libjaylink 0.5.0 from https://gitlab.zapb.de/libjaylink/libjaylink
+
+Changes for harbour-properprobe, only active with JAYLINK_USB_WITHOUT_NETLINK:
+- libjaylink/core.c, libjaylink/discovery_usb.c: finds the devices through
+  /dev/bus/usb, because the sandbox of Sailfish OS blocks netlink sockets.
+- libjaylink/version.h was generated from version.h.in.
