@@ -17,7 +17,9 @@ signals such as power-up sequences, resets, buttons and status lines.
 </table>
 
 This is the phone version of [ProperProbe](https://github.com/JimKnopfIoT/properprobe),
-a Linux desktop program. Both share the same measuring core.
+a Linux desktop program. Both share the same measuring core. Only the desktop
+program can also drive pins (EXTEST), jump between edges and show all chips of
+a chain side by side; the phone version watches only.
 
 > **Early version.** Tested with a J-Link and an STM32F1. The pages for
 > queries and I²C have not been tested on hardware yet.

@@ -1,7 +1,7 @@
 Name:       harbour-properprobe
 %define _buildhost reproducible-builder
 Summary:    Watch the pins of running chips over JTAG
-Version:    0.4.0
+Version:    0.4.1
 Release:    1
 License:    GPLv3+ and LGPLv2+
 URL:        https://github.com/JimKnopfIoT/harbour-properprobe

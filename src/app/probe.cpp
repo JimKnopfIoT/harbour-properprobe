@@ -771,7 +771,7 @@ std::vector<Device> Probe::chips() const
 {
     std::vector<Device> l;
     for (const DeviceInfo &d : devices_)
-        l.push_back({d.idcode, d.irLength, d.bsdl});
+        l.push_back({d.idcode, d.irLength, d.bsdl, Mode::Sample, {}});
     return l;
 }
 
