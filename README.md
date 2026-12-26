@@ -16,8 +16,8 @@ signals such as power-up sequences, resets, buttons and status lines.
   </tr>
 </table>
 
-This is the phone version of [ProperProbe](https://github.com/JimKnopfIoT/properprobe),
-a Linux desktop program. Both share the same core and have the same functions.
+**Also for the PC:** [properprobe](https://github.com/JimKnopfIoT/properprobe) is
+the Linux desktop program. Both share the same core and have the same functions.
 
 > **Early version.** Tested with five adapters, see below, but only with an
 > STM32F1. The Raspberry Pi Pico is the newest and least tested.
