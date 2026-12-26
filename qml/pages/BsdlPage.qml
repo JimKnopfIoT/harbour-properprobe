@@ -12,10 +12,10 @@ Page {
     SilicaListView {
         id: list
         anchors.fill: parent
-        model: Probe.bsdlFiles()
+        model: phone.files("*.bsd *.bsdl *.bsm")
 
         PullDownMenu {
-            MenuItem { text: qsTr("Neu einlesen"); onClicked: list.model = Probe.bsdlFiles() }
+            MenuItem { text: qsTr("Neu einlesen"); onClicked: list.model = phone.files("*.bsd *.bsdl *.bsm") }
         }
 
         header: Column {
@@ -38,7 +38,7 @@ Page {
             width: list.width
             height: Theme.itemSizeMedium
             onClicked: {
-                Probe.assignBsdl(page.device, modelData.path)
+                session.assignBsdl(page.device, modelData.url)
                 pageStack.pop()
             }
             Column {

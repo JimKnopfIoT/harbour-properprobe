@@ -15,13 +15,13 @@ CoverBackground {
         spacing: Theme.paddingMedium
         Orb {
             anchors.horizontalCenter: parent.horizontalCenter
-            accent: Look.state(Probe.state, Probe.present)
+            accent: Look.state(session.state, phone.present)
         }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "ProperProbe"; font.bold: true }
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Probe.connected ? Math.round(Probe.rate) + " /s" : Probe.present ? "J-Link" : "–"
-            color: Look.state(Probe.state, Probe.present)
+            text: session.state !== "idle" ? Math.round(session.rate) + " /s" : phone.present ? qsTr("Adapter bereit") : "–"
+            color: Look.state(session.state, phone.present)
             font.pixelSize: Theme.fontSizeExtraSmall
         }
     }

@@ -1,4 +1,19 @@
-# Lets the app open SEGGER J-Link adapters without root.
+# Lets the app open the supported JTAG adapters without root.
 # The name must start with 999-: 999-android-system.rules has a catch-all for
-# USB devices (0660 root:usb) and the last assignment wins.
+# USB devices (0660 root:usb) and one for serial ports, the last assignment wins.
+SUBSYSTEM!="usb|tty", GOTO="properprobe_end"
+
+# SEGGER J-Link, Olimex ARM-USB, ChipWhisperer Husky
 SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1366", MODE="0666"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="15ba", ATTR{idProduct}=="0003|0004|002a|002b", MODE="0666"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2b3e", ATTR{idProduct}=="ace5", MODE="0666"
+# TIAO TUMPA and other FT2232 boards
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0403", ATTR{idProduct}=="8a98|6010", MODE="0666"
+# JTAGulator (FT232R) and the boot loader of the Husky are serial ports
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", MODE="0666"
+SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="03eb", ATTRS{idProduct}=="6124", MODE="0666"
+# Raspberry Pi Pico in its boot loader, and with blueTag
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2e8a", ATTR{idProduct}=="0003", MODE="0666"
+SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="a0d1", MODE="0666"
+
+LABEL="properprobe_end"

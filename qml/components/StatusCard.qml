@@ -4,7 +4,7 @@ import "."
 
 Card {
     id: root
-    accent: Look.state(Probe.state, Probe.present)
+    accent: session.danger.active ? Look.red : Look.state(session.busy ? "busy" : session.state, phone.present)
     x: Theme.horizontalPageMargin
     width: parent.width - 2 * x
     height: Math.max(orb.height, texts.height) + 2 * Theme.paddingLarge
@@ -13,18 +13,19 @@ Card {
         id: orb
         anchors { left: parent.left; leftMargin: Theme.paddingLarge; verticalCenter: parent.verticalCenter }
         accent: root.accent
-        active: Probe.state === "running"
+        active: session.state === "running"
     }
     Column {
         id: texts
         anchors { left: orb.right; right: parent.right; margins: Theme.paddingLarge; verticalCenter: parent.verticalCenter }
         Label {
-            text: Probe.state === "running" ? qsTr("VERBUNDEN")
-                : Probe.state === "lost" ? qsTr("KEINE VERBINDUNG ZUM BOARD")
-                : Probe.state === "unplugged" ? qsTr("J-LINK GETRENNT")
-                : Probe.state === "busy" ? qsTr("SUCHE …")
-                : Probe.state === "ready" ? qsTr("ANGEHALTEN")
-                : Probe.present ? qsTr("J-LINK BEREIT") : qsTr("KEIN J-LINK")
+            text: session.danger.active ? session.danger.stateName
+                : session.busy ? qsTr("BITTE WARTEN …")
+                : session.state === "running" ? qsTr("VERBUNDEN")
+                : session.state === "lost" ? qsTr("KEINE VERBINDUNG ZUM BOARD")
+                : session.state === "unplugged" ? qsTr("ADAPTER ABGEZOGEN")
+                : session.state === "ready" ? qsTr("ANGEHALTEN")
+                : phone.present ? qsTr("ADAPTER BEREIT") : qsTr("KEIN ADAPTER")
             width: parent.width
             color: root.accent
             font { pixelSize: Theme.fontSizeSmall; bold: true }
@@ -32,14 +33,17 @@ Card {
         }
         Label {
             width: parent.width
-            text: Probe.status
+            text: session.status
+            visible: text.length > 0
             wrapMode: Text.Wrap
             color: Theme.secondaryColor
             font.pixelSize: Theme.fontSizeExtraSmall
         }
         Label {
-            visible: Probe.connected
-            text: qsTr("%1 Abtastungen/s  ·  %2 s").arg(Math.round(Probe.rate)).arg(Probe.seconds.toFixed(1))
+            visible: session.state !== "idle"
+            width: parent.width
+            truncationMode: TruncationMode.Fade
+            text: session.adapterName + "  ·  " + qsTr("%1 Bilder/s  ·  %2 s").arg(Math.round(session.rate)).arg((session.endTime - session.beginTime).toFixed(1))
             color: Theme.secondaryHighlightColor
             font.pixelSize: Theme.fontSizeExtraSmall
         }

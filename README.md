@@ -1,7 +1,7 @@
 # ProperProbe for Sailfish OS
 
-Watch the pins of running chips over JTAG, with a SEGGER J-Link on the USB port
-of the phone. ProperProbe uses boundary scan: it shows the levels of all pins
+Watch the pins of running chips over JTAG, with an adapter on the USB port of
+the phone. ProperProbe uses boundary scan: it shows the levels of all pins
 of a chip live, without probes and without disturbing the board. Made for slow
 signals such as power-up sequences, resets, buttons and status lines.
 
@@ -17,17 +17,28 @@ signals such as power-up sequences, resets, buttons and status lines.
 </table>
 
 This is the phone version of [ProperProbe](https://github.com/JimKnopfIoT/properprobe),
-a Linux desktop program. Both share the same measuring core. Only the desktop
-program can also drive pins (EXTEST), jump between edges and show all chips of
-a chain side by side; the phone version watches only.
+a Linux desktop program. Both share the same core and have the same functions.
 
-> **Early version.** Tested with a J-Link and an STM32F1. The pages for
-> queries and I²C have not been tested on hardware yet.
+> **Early version.** Tested on the phone with a J-Link, an Olimex
+> ARM-USB-TINY-H, a ChipWhisperer Husky and a JTAGulator, all with an STM32F1.
+> The Raspberry Pi Pico is new and the least tested. Other FT2232 boards are
+> untested.
+
+## Adapters
+
+| Adapter | Remarks |
+| --- | --- |
+| SEGGER J-Link | |
+| Olimex ARM-USB-TINY(-H), ARM-USB-OCD(-H) | |
+| TIAO TUMPA, other FT2232 boards | |
+| ChipWhisperer Husky | Needs `bitstream.bit` from the ChipWhisperer software 7 (folder `hardware/firmware/cwhusky`) in Documents or Downloads, and firmware that still knows MPSSE (1.7 or older) |
+| JTAGulator | Finds the pins of an unknown connector, then also works as a slow adapter, about 20 scans per second |
+| Raspberry Pi Pico with [blueTag](https://github.com/Aodrulez/blueTag) | Finds JTAG and SWD pins on GP0 to GP15, 3.3 V only, then works as an adapter, about 830 samples per second. Finding a UART needs [extended firmware](https://github.com/JimKnopfIoT/blueTag/tree/uart-scan) |
 
 ## Screenshots
 
-Recorded on a soldering station with an STM32F1, through a J-Link. The interface
-is shown in German; English is available as well.
+Recorded with version 0.4 on a soldering station with an STM32F1, through a
+J-Link. The interface is shown in German; English is available as well.
 
 <table>
   <tr>
@@ -57,7 +68,14 @@ is shown in German; English is available as well.
 - Detects the JTAG chain and assigns BSDL files from *Documents* or *Downloads*
   by IDCODE and by the length of the boundary register, measured on the chip
 - Pin list with live levels, search with wildcards and change counters
-- Waveforms with two cursors, view of the chip from above
+- Waveforms of pins and buses with two cursors, jumps from edge to edge and a
+  trigger on levels, edges and bus values
+- View of one chip or all chips from above
+- Reads from an STM32F1 what its program uses each pin for
+- Finds JTAG, SWD and UART on an unknown connector with a JTAGulator or a
+  Raspberry Pi Pico, shows how to connect an adapter there, and has a terminal for the UART
+- New firmware for JTAGulator, Husky and Raspberry Pi Pico
+- Saves projects and exports recordings as VCD
 - Samples a single line much faster and shows its clock rate, pulse lengths or
   UART data
 - Recognises by itself what moving pins carry: clock, UART, I²C or a fast
@@ -71,12 +89,18 @@ is shown in German; English is available as well.
 - Reconnects by itself when the board loses power or the cable is unplugged
 - German and English
 
-ProperProbe only loads the `SAMPLE` and `BYPASS` instructions, so it never drives
-pins. The one exception is the query of an STM32F1: it switches on the debug port
-of the chip, and with active read protection the chip then locks its flash, also
+### What changes the device
+
+Without the red section ProperProbe only watches. Everything that changes the
+connected device is red, has a warning sign and asks first: driving pins
+(EXTEST), halting or resetting the processor of an STM32F1, and running a program
+from its RAM. ProperProbe does not write to the flash of the device. Disconnect
+heaters, motors, power supplies and the like before.
+
+Queries and pin functions of an STM32F1 write nothing, but switch on the debug
+port of the chip. With active read protection the chip then locks its flash, also
 for its own program. The device may hang until it is switched off and on again,
-with its outputs as they were. Disconnect heaters, motors and the like before.
-The app asks before every check.
+with its outputs as they were. The app asks before that, too.
 
 ## Install
 
@@ -86,8 +110,8 @@ install it on the phone:
 
     pkcon install-local harbour-properprobe-*.aarch64.rpm
 
-The package adds a udev rule, so that the app may open the J-Link inside the
-Sailfish OS sandbox. Plug in the J-Link after the installation.
+The package adds a udev rule, so that the app may open the adapters inside
+the Sailfish OS sandbox. Plug in the adapter after the installation.
 
 Copy the BSDL files of your chips to *Documents* or *Downloads*. You get them
 from the chip manufacturer or from [bsdl.info](https://bsdl.info). Take care to
@@ -105,6 +129,7 @@ The RPM is then in `RPMS/`.
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). Contains libjaylink 0.5.0
 (LGPL-2.1-or-later) in `lib/libjaylink`, changed to find the J-Link without
-netlink sockets, see `lib/libjaylink/CHANGES-properprobe.txt`.
+netlink sockets, see `lib/libjaylink/CHANGES-properprobe.txt`, and an unchanged
+libftdi 1.5 (LGPL-2.1-only) in `lib/libftdi`.
 
 LLM assisted development

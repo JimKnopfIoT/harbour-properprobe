@@ -5,7 +5,7 @@ import "../components"
 // One pin, sampled as fast as possible, and what its pattern means.
 Page {
     id: page
-    property int pin: startPin.length > 0 ? Probe.findPin(startPin) : -1
+    property int pin: startPin.length > 0 ? session.findPin(startPin) : -1
     property var report: ({ kind: "unknown", rate: 0, edges: 0, wave: [], samples: 0, text: "", hex: "", baud: 0 })
     readonly property bool measured: report.rate > 0
     allowedOrientations: Orientation.All
@@ -15,13 +15,13 @@ Page {
     }
     function hertz(f) { return f < 1000 ? f.toFixed(1) + " Hz" : (f / 1000).toFixed(2) + " kHz" }
 
-    readonly property string headline: !measured ? (Probe.demo ? qsTr("Nur mit J-Link") : Probe.running ? qsTr("Messung beginnt") : qsTr("Angehalten"))
+    readonly property string headline: !measured ? (session.demo ? qsTr("Nur mit echtem Adapter") : session.running ? qsTr("Messung beginnt") : qsTr("Angehalten"))
         : report.kind === "quiet" ? (report.level ? qsTr("Ruhig, High") : qsTr("Ruhig, Low"))
         : report.kind === "fast" ? qsTr("Zu schnell")
         : report.kind === "clock" ? qsTr("Takt %1").arg(hertz(report.frequency))
         : report.kind === "uart" ? qsTr("Vermutlich UART, %1 Baud").arg(report.baud)
         : qsTr("Kein bekanntes Muster")
-    readonly property string explanation: !measured ? (Probe.demo ? qsTr("Das Demo-Board kann eine Leitung nicht schnell abtasten.") : "")
+    readonly property string explanation: !measured ? (session.demo ? qsTr("Das Demo-Board kann eine Leitung nicht schnell abtasten.") : "")
         : report.kind === "quiet" ? qsTr("In der Messzeit kam kein Wechsel.")
         : report.kind === "fast" ? qsTr("Die Pulse sind kürzer als der Abstand der Abtastungen. Die Daten lassen sich so nicht lesen.")
         : report.kind === "clock" ? qsTr("Gleichmäßige Pulse, %1 % der Zeit High (Takt oder PWM)").arg(Math.round(report.duty * 100))
@@ -30,15 +30,15 @@ Page {
         : qsTr("Es gibt Wechsel, aber sie passen weder zu einem Takt noch zu UART.")
 
     onStatusChanged: {
-        if (status === PageStatus.Active) { Probe.start(); Probe.watchLine(pin) }
-        else if (status === PageStatus.Deactivating) Probe.watchLine(-1)
+        if (status === PageStatus.Active) { session.start(); session.watchLine(pin) }
+        else if (status === PageStatus.Deactivating) session.watchLine(-1)
     }
-    Component.onDestruction: Probe.watchLine(-1)
+    Component.onDestruction: session.watchLine(-1)
 
     Timer {
         interval: 500; repeat: true
         running: page.status === PageStatus.Active && Qt.application.active
-        onTriggered: { page.report = Probe.lineReport(); plot.requestPaint() }
+        onTriggered: { page.report = session.lineReport(); plot.requestPaint() }
     }
 
     SpaceBackground {}
@@ -53,8 +53,8 @@ Page {
             spacing: Theme.paddingMedium
 
             PageHeader {
-                title: Probe.pinName(page.pin)
-                description: Probe.pinFunction(page.pin) ? qsTr("möglich: %1").arg(Probe.pinFunction(page.pin)) : ""
+                title: session.pinLabel(page.pin)
+                description: session.pinFunction(page.pin) ? qsTr("möglich: %1").arg(session.pinFunction(page.pin)) : ""
             }
             Card {
                 x: Theme.horizontalPageMargin

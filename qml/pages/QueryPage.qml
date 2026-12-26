@@ -5,7 +5,7 @@ import "../components"
 // Read protection, memory map and memory contents of the chip.
 Page {
     id: page
-    readonly property var q: Probe.queries
+    readonly property var q: session.queries
     readonly property color accent: q.protection === "on" ? Look.red : q.protection === "off" ? Look.green : Look.grey
     function size(n) { return n === 0 ? "" : n < 1024 ? qsTr("%1 Byte").arg(n) : (n / 1024) + " KB" }
     allowedOrientations: Orientation.All
@@ -49,7 +49,7 @@ Page {
                     Pill {
                         text: qsTr("Ausleseschutz prüfen")
                         enabled: page.q.available && !page.q.busy
-                        onClicked: pageStack.push(warning)
+                        onClicked: pageStack.push(warning, { wanted: -1 })
                     }
                     Label {
                         width: parent.width; wrapMode: Text.Wrap
@@ -78,7 +78,7 @@ Page {
                     x: Theme.horizontalPageMargin
                     width: list.width - 2 * x
                     height: Math.max(texts.height, Theme.itemSizeExtraSmall) + 2 * Theme.paddingMedium
-                    accent: info.readable ? Look.green : info.size > 0 ? Look.red : Look.grey
+                    accent: !info.known ? Look.grey : info.readable ? Look.green : info.size > 0 ? Look.red : Look.grey
                     Column {
                         id: texts
                         anchors { left: parent.left; right: read.left; margins: Theme.paddingLarge; verticalCenter: parent.verticalCenter }
@@ -96,7 +96,8 @@ Page {
                         visible: region.info.readable
                         enabled: !page.q.busy
                         text: qsTr("Abzug")
-                        onClicked: page.q.dump(index)
+                        // The first access to the chip needs the warning.
+                        onClicked: region.info.known ? page.q.dump(index) : pageStack.push(warning, { wanted: index })
                     }
                 }
             }
@@ -108,7 +109,8 @@ Page {
                 Pill {
                     visible: !page.q.busy && page.q.dumpRows > 0
                     text: qsTr("In Dokumente speichern"); accent: Look.blue
-                    onClicked: page.q.save(Probe.newFile("memory.bin"))
+                    onClicked: pageStack.push(Qt.resolvedUrl("SaveDialog.qml"), { title: qsTr("Speicherabzug speichern"), name: phone.freshName("memory"), ending: ".bin",
+                    save: function(file) { page.q.save(file); return page.q.message } })
                 }
             }
             Item { width: 1; height: Theme.paddingSmall }
@@ -129,11 +131,12 @@ Page {
     Component {
         id: warning
         Dialog {
-            onAccepted: page.q.check()
+            property int wanted: -1 // region to read, -1: only check
+            onAccepted: wanted < 0 ? page.q.check() : page.q.dump(wanted)
             Column {
                 width: parent.width
                 spacing: Theme.paddingLarge
-                DialogHeader { acceptText: qsTr("Trotzdem prüfen") }
+                DialogHeader { acceptText: wanted < 0 ? qsTr("Trotzdem prüfen") : qsTr("Trotzdem lesen") }
                 Label {
                     x: Theme.horizontalPageMargin; width: parent.width - 2 * x; wrapMode: Text.Wrap
                     text: qsTr("Das Gerät könnte dabei stehen bleiben")

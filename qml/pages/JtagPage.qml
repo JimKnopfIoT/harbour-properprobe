@@ -6,7 +6,7 @@ Page {
     id: page
     property bool live: true
     property bool commands: false // one line per kind of command instead of every scan
-    function read() { return commands ? Probe.jtagTrace() : Probe.jtagLive() }
+    function read() { return commands ? session.jtagTrace() : session.jtagLive() }
     function coloured(entry) {
         if (!entry.parts) return entry.tdo
         var s = ""
@@ -36,7 +36,9 @@ Page {
         model: entries.length // the rows stay, so that scrolling is possible while they change
 
         PullDownMenu {
-            MenuItem { text: qsTr("Leeren"); onClicked: { Probe.clearTrace(); list.entries = page.read() } }
+            MenuItem { text: qsTr("Leeren"); onClicked: { session.clearTrace(); list.entries = page.read() } }
+            MenuItem { text: qsTr("In Dokumente speichern"); onClicked: pageStack.push(Qt.resolvedUrl("SaveDialog.qml"), { title: qsTr("Mitschnitt speichern"), name: phone.freshName("jtag"), ending: ".txt",
+                    save: function(file) { session.saveTrace(file); return session.status } }) }
             MenuItem { text: page.live ? qsTr("Anzeige anhalten") : qsTr("Live anzeigen"); onClicked: page.live = !page.live }
         }
 
@@ -45,7 +47,7 @@ Page {
             PageHeader {
                 title: qsTr("JTAG")
                 description: !page.live ? qsTr("Anzeige angehalten")
-                           : Probe.running ? qsTr("Liest laufend, %1 Abfragen/s").arg(Math.round(Probe.rate)) : qsTr("Aufzeichnung angehalten")
+                           : session.running ? qsTr("Liest laufend, %1 Abfragen/s").arg(Math.round(session.rate)) : qsTr("Aufzeichnung angehalten")
             }
             Row {
                 x: Theme.horizontalPageMargin

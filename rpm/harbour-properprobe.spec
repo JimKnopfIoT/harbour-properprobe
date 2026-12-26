@@ -1,9 +1,9 @@
 Name:       harbour-properprobe
 %define _buildhost reproducible-builder
 Summary:    Watch the pins of running chips over JTAG
-Version:    0.4.1
+Version:    0.6.3
 Release:    1
-License:    GPLv3+ and LGPLv2+
+License:    GPLv3+ and LGPLv2+ and LGPLv2
 URL:        https://github.com/JimKnopfIoT/harbour-properprobe
 Source0:    %{name}-%{version}.tar.bz2
 Vendor:     harbour-properprobe contributors
@@ -19,7 +19,9 @@ BuildRequires:  desktop-file-utils
 
 %description
 Shows the pins of JTAG devices through boundary scan while the board is
-running. Works with a SEGGER J-Link on the USB port of the phone.
+running. Works with SEGGER J-Link, Olimex ARM-USB, other FT2232 adapters,
+ChipWhisperer Husky, JTAGulator and Raspberry Pi Pico (blueTag) on the USB
+port of the phone.
 
 %prep
 %setup -q -n %{name}-%{version}
@@ -35,7 +37,10 @@ desktop-file-install --delete-original --dir %{buildroot}%{_datadir}/application
 
 %post
 udevadm control --reload-rules >/dev/null 2>&1 || :
-udevadm trigger --subsystem-match=usb --attr-match=idVendor=1366 >/dev/null 2>&1 || :
+for vendor in 1366 15ba 2b3e 0403 2e8a; do
+    udevadm trigger --subsystem-match=usb --attr-match=idVendor=$vendor >/dev/null 2>&1 || :
+done
+udevadm trigger --subsystem-match=tty >/dev/null 2>&1 || :
 systemctl restart sailjaild >/dev/null 2>&1 || :
 
 %postun

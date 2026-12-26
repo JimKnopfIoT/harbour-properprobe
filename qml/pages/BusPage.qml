@@ -5,13 +5,13 @@ import "../components"
 // I2C messages, also those right after the board is switched on.
 Page {
     id: page
-    readonly property var log: Probe.busLog
+    readonly property var log: session.busLog
     readonly property bool idle: log.state === "idle"
     readonly property bool ready: idle && scl >= 0 && sda >= 0 && scl !== sda
     property int scl: -1
     property int sda: -1
     allowedOrientations: Orientation.All
-    Component.onCompleted: { var s = Probe.suggestI2c(); scl = s.scl; sda = s.sda }
+    Component.onCompleted: { var s = session.suggestI2c(); scl = s.scl; sda = s.sda }
     Component.onDestruction: log.cancel()
 
     SpaceBackground {}
@@ -27,22 +27,23 @@ Page {
             PageHeader { title: qsTr("I²C-Mitschnitt") }
             ValueButton {
                 enabled: page.idle
-                label: qsTr("Takt (SCL)"); value: Probe.pinName(page.scl) || qsTr("wählen")
+                label: qsTr("Takt (SCL)"); value: session.pinLabel(page.scl) || qsTr("wählen")
                 onClicked: pageStack.push(choice, { clock: true })
             }
             ValueButton {
                 enabled: page.idle
-                label: qsTr("Daten (SDA)"); value: Probe.pinName(page.sda) || qsTr("wählen")
+                label: qsTr("Daten (SDA)"); value: session.pinLabel(page.sda) || qsTr("wählen")
                 onClicked: pageStack.push(choice, { clock: false })
             }
             Flow {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 spacing: Theme.paddingMedium
-                Pill { visible: page.idle; enabled: page.ready; text: qsTr("Beim Einschalten mitschneiden"); onClicked: page.log.start(page.scl, page.sda, true, 3, Probe.frequency * 1000) }
-                Pill { visible: page.idle; enabled: page.ready; text: qsTr("Jetzt 3 s mitschneiden"); accent: Look.blue; onClicked: page.log.start(page.scl, page.sda, false, 3, Probe.frequency * 1000) }
+                Pill { visible: page.idle; enabled: page.ready; text: qsTr("Beim Einschalten mitschneiden"); onClicked: page.log.start(page.scl, page.sda, true, 3, session.frequency) }
+                Pill { visible: page.idle; enabled: page.ready; text: qsTr("Jetzt 3 s mitschneiden"); accent: Look.blue; onClicked: page.log.start(page.scl, page.sda, false, 3, session.frequency) }
                 Pill { visible: !page.idle; text: qsTr("Abbrechen"); accent: Look.orange; onClicked: page.log.cancel() }
-                Pill { visible: page.idle && list.count > 0; text: qsTr("In Dokumente speichern"); accent: Look.violet; onClicked: page.log.save(Probe.newFile("i2c.txt")) }
+                Pill { visible: page.idle && list.count > 0; text: qsTr("In Dokumente speichern"); accent: Look.violet; onClicked: pageStack.push(Qt.resolvedUrl("SaveDialog.qml"), { title: qsTr("Mitschnitt speichern"), name: phone.freshName("i2c"), ending: ".txt",
+                    save: function(file) { page.log.save(file); return page.log.message } }) }
             }
             Label {
                 x: Theme.horizontalPageMargin; width: parent.width - 2 * x; wrapMode: Text.Wrap
@@ -54,7 +55,7 @@ Page {
             }
             Label {
                 x: Theme.horizontalPageMargin; width: parent.width - 2 * x; wrapMode: Text.Wrap
-                text: qsTr("Der J-Link tastet nur langsam ab. Das reicht für I²C bis etwa 10 kHz, üblich sind 100 kHz.")
+                text: qsTr("Über Boundary-Scan geht das nur langsam. Es reicht für I²C bis etwa 10 kHz, üblich sind 100 kHz.")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
             }
@@ -83,12 +84,12 @@ Page {
             SilicaListView {
                 anchors.fill: parent
                 header: PageHeader { title: chooser.clock ? qsTr("Takt (SCL)") : qsTr("Daten (SDA)") }
-                model: Probe.pinNames()
+                model: session.pinLabels()
                 delegate: ListItem {
                     contentHeight: Theme.itemSizeSmall
                     onClicked: { if (chooser.clock) page.scl = index; else page.sda = index; pageStack.pop() }
                     Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: modelData; color: index === (chooser.clock ? page.scl : page.sda) ? Theme.highlightColor : Theme.primaryColor }
-                    Label { anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter } text: Probe.signalName(index); color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall }
+                    Label { anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter } text: session.pinFunction(index); color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall }
                 }
                 VerticalScrollDecorator {}
             }

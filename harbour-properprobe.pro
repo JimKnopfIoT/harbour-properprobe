@@ -8,11 +8,15 @@ QMAKE_CXXFLAGS += -std=c++2a
 QMAKE_CFLAGS += -std=gnu99
 LIBS += -lpthread
 
-INCLUDEPATH += src/core src/adapters src/app lib/libjaylink
+# Searches for USB devices in a way that the sandbox allows, see the header.
+QMAKE_CXXFLAGS += -include $$PWD/src/usb/usblist.h
+QMAKE_CFLAGS += -include $$PWD/src/usb/usblist.h
+
+INCLUDEPATH += src/core src/adapters src/app lib/libjaylink lib/libftdi
 DEFINES += HAVE_LIBUSB=1 JAYLINK_USB_WITHOUT_NETLINK APP_VERSION=\\\"$$VERSION\\\"
-HEADERS += $$files(src/core/*.h) $$files(src/adapters/*.h) $$files(src/app/*.h)
+HEADERS += $$files(src/core/*.h) $$files(src/adapters/*.h) $$files(src/app/*.h) src/usb/usblist.h
 SOURCES += $$files(src/core/*.cpp) $$files(src/adapters/*.cpp) $$files(src/app/*.cpp) \
-    $$files(lib/libjaylink/libjaylink/*.c)
+    $$files(lib/libjaylink/libjaylink/*.c) lib/libftdi/ftdi.c src/usb/usblist.c
 
 DISTFILES += $$files(qml/*.qml, true) translations/en.ts
 

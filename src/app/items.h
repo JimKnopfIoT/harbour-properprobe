@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
-#include "probe.h"
+#include "package.h"
+#include "session.h"
 
 #include <QQuickPaintedItem>
 
@@ -14,7 +15,8 @@ class WaveItem : public QQuickPaintedItem {
     Q_PROPERTY(double fontSize MEMBER font_ NOTIFY viewChanged)
     Q_PROPERTY(double rowHeight MEMBER row_ NOTIFY viewChanged)
     Q_PROPERTY(int pin MEMBER pin_ NOTIFY viewChanged) // only this one, -1: all selected
-    Q_PROPERTY(double span READ span NOTIFY viewChanged) // visible seconds
+    Q_PROPERTY(double span READ span WRITE setSpan NOTIFY viewChanged) // visible seconds
+    Q_PROPERTY(int row READ row NOTIFY viewChanged) // where cursor A was set, -1: none
     Q_PROPERTY(bool follow READ follow WRITE setFollow NOTIFY viewChanged)
     Q_PROPERTY(double cursorA READ cursorA NOTIFY viewChanged) // < 0: none
     Q_PROPERTY(double cursorB READ cursorB NOTIFY viewChanged)
@@ -23,6 +25,8 @@ public:
     QObject *probe() const { return probe_; }
     void setProbe(QObject *p);
     double span() const { return span_; }
+    void setSpan(double s);
+    int row() const { return chosen_; }
     bool follow() const { return follow_; }
     void setFollow(bool on);
     double cursorA() const { return a_; }
@@ -30,9 +34,15 @@ public:
     Q_INVOKABLE void zoom(double factor, double x);
     Q_INVOKABLE void pan(double dx, double dy);
     Q_INVOKABLE void fit();
+    void showRange(double from, double to);
     Q_INVOKABLE void placeCursor(double x, double y, bool second); // snaps to edges
     Q_INVOKABLE void clearCursors();
-    Q_INVOKABLE int nameAt(double x, double y) const; // the pin whose name is there, or -1
+    // Moves cursor A to the next or previous edge, of the chosen row or of all.
+    Q_INVOKABLE bool jumpEdge(bool forward);
+    Q_INVOKABLE void goTo(double t);
+    Q_INVOKABLE int nameAt(double x, double y) const; // row in Session::waves() whose name is there, or -1
+    // Everything a model row has, by the names of its roles, and its number.
+    Q_INVOKABLE QVariantMap rowInfo(int row) const;
     void paint(QPainter *p) override;
 signals:
     void viewChanged();
@@ -43,13 +53,19 @@ private:
     double toTime(double x) const { return start_ + x / width() * span_; }
     void onTick();
     void limitScroll();
-    std::vector<int> rows() const;
+    // A pin with input and output is one line here, coloured by who drives it.
+    struct Line {
+        int row, pin; // in Session::waves(), -1 if only a pin is shown; -1 for a bus
+    };
+    std::vector<Line> lines() const;
+    std::vector<int> tracks(const Line &l) const;
     void paintTrace(QPainter *p, int pin, double hi, double lo);
+    void paintBus(QPainter *p, const Line &l, double hi, double lo);
 
-    Probe *probe_ = nullptr;
+    Session *probe_ = nullptr;
     double font_ = 20, row_ = 80, start_ = 0, span_ = 5, scroll_ = 0, a_ = -1, b_ = -1;
     bool follow_ = true;
-    int pin_ = -1;
+    int pin_ = -1, chosen_ = -1;
 };
 
 // The chip from above, every pin in the colour of its level.
@@ -84,14 +100,16 @@ protected:
 private:
     void rebuild();
     void arrange();
+    bool measure(); // whether a text outside has become longer
     void limitPan();
 
-    Probe *probe_ = nullptr;
+    Session *probe_ = nullptr;
     int device_ = 0, selected_ = -1, ticks_ = 0;
     std::vector<PackagePin> pins_;
     properprobe::PackageLayout layout_;
     std::vector<QRectF> rects_; // without zoom
     QRectF body_;
+    double room_[4] = {}; // for the texts at the left, right, top and bottom
     double font_ = 20, pitch_ = 0, zoom_ = 1;
     QPointF offset_;
 };

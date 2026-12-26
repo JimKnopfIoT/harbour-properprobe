@@ -9,7 +9,7 @@ BackgroundItem {
     property string subtitle
     property color accent: Look.orange
 
-    height: Theme.itemSizeHuge * 1.15
+    height: Theme.itemSizeHuge * 1.3
     highlightedColor: "transparent"
     opacity: enabled ? 1 : 0.4
 
@@ -31,7 +31,10 @@ BackgroundItem {
         Label {
             width: parent.width; horizontalAlignment: Text.AlignHCenter
             text: tile.title; color: Theme.primaryColor; font.bold: true
-            truncationMode: TruncationMode.Fade
+            // Long names of adapters get smaller instead of being cut off.
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: Theme.fontSizeTiny
+            elide: Text.ElideRight
         }
         Label {
             width: parent.width; horizontalAlignment: Text.AlignHCenter
