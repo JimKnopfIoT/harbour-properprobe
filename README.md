@@ -19,47 +19,53 @@ signals such as power-up sequences, resets, buttons and status lines.
 This is the phone version of [ProperProbe](https://github.com/JimKnopfIoT/properprobe),
 a Linux desktop program. Both share the same core and have the same functions.
 
-> **Early version.** Tested on the phone with a J-Link, an Olimex
-> ARM-USB-TINY-H, a ChipWhisperer Husky and a JTAGulator, all with an STM32F1.
-> The Raspberry Pi Pico is new and the least tested. Other FT2232 boards are
-> untested.
+> **Early version.** Tested with five adapters, see below, but only with an
+> STM32F1. The Raspberry Pi Pico is the newest and least tested.
 
 ## Adapters
 
-| Adapter | Remarks |
-| --- | --- |
-| SEGGER J-Link | |
-| Olimex ARM-USB-TINY(-H), ARM-USB-OCD(-H) | |
-| TIAO TUMPA, other FT2232 boards | |
-| ChipWhisperer Husky | Needs `bitstream.bit` from the ChipWhisperer software 7 (folder `hardware/firmware/cwhusky`) in Documents or Downloads, and firmware that still knows MPSSE (1.7 or older) |
-| JTAGulator | Finds the pins of an unknown connector, then also works as a slow adapter, about 20 scans per second |
-| Raspberry Pi Pico with [blueTag](https://github.com/Aodrulez/blueTag) | Finds JTAG and SWD pins on GP0 to GP15, 3.3 V only, then works as an adapter, about 830 samples per second. Finding a UART needs [extended firmware](https://github.com/JimKnopfIoT/blueTag/tree/uart-scan) |
+| Adapter | Tested on the phone | Samples per second | Remarks |
+| --- | --- | --- | --- |
+| SEGGER J-Link | yes | about 840 to 1900 | |
+| Olimex ARM-USB-TINY-H | yes | not measured | ARM-USB-TINY and ARM-USB-OCD(-H) should work as well |
+| ChipWhisperer Husky | yes | not measured | Needs `bitstream.bit` from the ChipWhisperer software 7 (folder `hardware/firmware/cwhusky`) in Documents or Downloads. Does not work with firmware 1.8.0, see the [desktop program](https://github.com/JimKnopfIoT/properprobe#adapters) |
+| Raspberry Pi Pico with [blueTag](https://github.com/Aodrulez/blueTag) | yes | not measured | Finds JTAG and SWD pins on GP0 to GP15, 3.3 V only, then works as an adapter. Finding a UART needs [extended firmware](https://github.com/JimKnopfIoT/blueTag/tree/uart-scan) |
+| JTAGulator | yes | about 22 | Finds the pins of an unknown connector, then also works as an adapter |
+| TIAO TUMPA, other FT2232 boards | no | | |
+
+All with an STM32F103RB. The desktop program reaches about 3300 to 3700 samples
+per second with a J-Link or Olimex, 700 to 880 with a Husky and 830 to 920 with a
+Pico.
 
 ## Screenshots
 
-Recorded with version 0.4 on a soldering station with an STM32F1, through a
-J-Link. The interface is shown in German; English is available as well.
+An STM32F103RB, read through a JTAGulator and a Raspberry Pi Pico. The interface is
+available in English and German.
 
 <table>
   <tr>
-    <td width="33%"><a href="media/main.jpg"><img src="media/main.jpg" alt="Start page"></a></td>
-    <td width="33%"><a href="media/pins.jpg"><img src="media/pins.jpg" alt="Pins"></a></td>
-    <td width="33%"><a href="media/waves.jpg"><img src="media/waves.jpg" alt="Waveforms"></a></td>
+    <td width="25%"><a href="media/main.jpg"><img src="media/main.jpg" alt="Start page"></a></td>
+    <td width="25%"><a href="media/pico.jpg"><img src="media/pico.jpg" alt="JTAG found with a Pico"></a></td>
+    <td width="25%"><a href="media/jtagulator.jpg"><img src="media/jtagulator.jpg" alt="JTAG found with a JTAGulator"></a></td>
+    <td width="25%"><a href="media/chip.jpg"><img src="media/chip.jpg" alt="Chip view"></a></td>
   </tr>
   <tr>
-    <td>Connected, the chain with its two parts</td>
-    <td>All pins with live levels and change counters</td>
-    <td>Waveforms of the selected pins</td>
-  </tr>
-  <tr>
-    <td><a href="media/chip.jpg"><img src="media/chip.jpg" alt="Chip view"></a></td>
-    <td><a href="media/jtag.jpg"><img src="media/jtag.jpg" alt="JTAG traffic"></a></td>
-    <td><a href="media/line.jpg"><img src="media/line.jpg" alt="Single line"></a></td>
-  </tr>
-  <tr>
+    <td>Start page with a Raspberry Pi Pico</td>
+    <td>JTAG found, and where the wires are</td>
+    <td>The same with a JTAGulator, and how to move to a faster adapter</td>
     <td>The chip from above, filled means high</td>
-    <td>The JTAG traffic while connecting</td>
-    <td>One line sampled fast: too fast to read here</td>
+  </tr>
+  <tr>
+    <td width="25%"><a href="media/waves.jpg"><img src="media/waves.jpg" alt="Waveforms"></a></td>
+    <td width="25%"><a href="media/jtag.jpg"><img src="media/jtag.jpg" alt="JTAG traffic"></a></td>
+    <td width="25%"><a href="media/queries.jpg"><img src="media/queries.jpg" alt="Queries"></a></td>
+    <td width="25%"><a href="media/red-section.jpg"><img src="media/red-section.jpg" alt="Red section"></a></td>
+  </tr>
+  <tr>
+    <td>Waveforms of a blinking pin</td>
+    <td>The JTAG traffic, changed digits in orange</td>
+    <td>Read protection, memory map and a dump of the RAM</td>
+    <td>The red section: a halted program and its registers</td>
   </tr>
 </table>
 
